@@ -1,6 +1,5 @@
 import React from 'react';
 import { TodoListProps } from '../../types';
-
 /**
  * Task 1: ToDoList Component
  * 
@@ -39,11 +38,21 @@ export const ToDoList: React.FC<TodoListProps> = ({ todos }) => {
   //   { id: 2, title: 'Build Todo App', completed: true }
   // ]} />
 
+
+
   return (
     <div>
-      {/* TODO: Replace this with your implementation */}
       <h3>Todo List</h3>
-      <p>Implement the ToDoList component here</p>
+      <ul>
+            {todos.map((todo, index) => (
+                <li key={todo.id}>
+                    <label>
+                        <input type="checkbox" defaultChecked={todo.completed} />
+                        {todo.title} - {(todo.completed) ? '' : 'not'} completed
+                    </label>
+                </li>
+            ))}
+      </ul>
     </div>
   );
 }; 
