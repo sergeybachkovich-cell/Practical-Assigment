@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { FormEvent, useEffect, useState } from 'react';
 import { Todo } from '../../types';
 
 /**
@@ -48,11 +48,46 @@ export const AddToDo: React.FC = () => {
   // const [inputValue, setInputValue] = useState('');
   // const [todos, setTodos] = useState<Todo[]>([]);
 
+
+  const [inputValue, setInputValue] = useState('');
+  const [todos, setTodos] = useState<Todo[]>([]);
+  
+  useEffect(() => {
+        console.log('Updated todos:', todos);
+    }, [todos]);
+
+  const handleSubmit: any = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const value = (formData.get('labelInput') as string).trim();
+
+    if (!value) return;
+
+    setInputValue(value);
+
+    const newTodo: Todo = {
+        id: todos.length + 1,
+        title: value,
+        completed: false,
+    }
+    console.log('Created todo:', newTodo);
+    setTodos([...todos, newTodo]);
+    form.reset();
+    
+  }
+
   return (
     <div>
-      {/* TODO: Replace this with your implementation */}
       <h4>Add ToDo Component</h4>
-      <p>Implement useState and form handling here</p>
+      <form onSubmit={handleSubmit}>
+        <label htmlFor='labelInput'>
+            Label:
+            <input id='labelInput' name='labelInput' type='text' placeholder="Add todo" />
+        </label>
+        <button type='submit'>Submit</button>
+      </form>
     </div>
   );
 }; 

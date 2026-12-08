@@ -46,11 +46,14 @@ export const ToDoItem: React.FC<TodoItemProps> = ({ todo }) => {
   // Example usage:
   // <ToDoItem todo={{ id: 1, title: 'Learn React', completed: true }} />
 
+  const completed = todo?.completed;
+
   return (
     <div>
-      {/* TODO: Replace this with your implementation */}
       <h4>ToDo Item Component</h4>
-      <p>Implement conditional rendering here</p>
+      {(todo) && <p style={{color: completed ? 'green' : 'orange'}}>
+            <span>{todo.title}</span> - {!completed && 'not'} completed
+      </p>}
     </div>
   );
 }; 

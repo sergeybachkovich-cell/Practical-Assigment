@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { FormEvent, useState, useMemo } from 'react';
 import { Todo } from '../../types';
 
 /**
@@ -63,11 +63,58 @@ export const FilteredToDoList: React.FC = () => {
   //   return true; // 'all' case
   // });
 
+  const [todos, setTodos] = useState<Todo[]>([]);
+  const [filter, setFilter] = useState<'all' | 'active' | 'completed'>('all');
+
+  const formHandler = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const formData = new FormData(e.currentTarget);
+    const inputText = String(formData.get('addTodo') || '');
+    if (!inputText.trim())
+        return;
+
+    const newId = (todos.length > 0) ? todos[todos.length - 1].id + 1 : 1;
+    const newTodo: Todo = {id: newId, title: inputText, completed: false};
+    if (!newTodo)
+        return;
+    setTodos([...todos, newTodo]);
+
+    e.currentTarget.reset();
+  }
+
+  let filteredTodos = useMemo(() => {
+      return todos.filter(todo => {
+      if (filter === 'active') return !todo.completed;
+      if (filter === 'completed') return todo.completed;
+      return true; // 'all' case
+    });
+  }, [todos, filter]);
+
   return (
     <div>
       {/* TODO: Replace this with your implementation */}
       <h4>Filtered ToDo List Component</h4>
-      <p>Implement derived state and filtering here</p>
+      <form onSubmit={formHandler}>
+        <input type="text" name='addTodo' placeholder='Add todo' />
+        <button type='submit'>Add</button>
+      </form>
+      <ul>
+        {filteredTodos.map(it => 
+                <li key={it.id}>
+                  <span style={{textDecoration: (it.completed) ? "line-through" : "none"}}>{it.title}</span>
+                  <button onClick={() => 
+                    setTodos(todos.map(todo => 
+                    (todo.id === it.id) ? {title: todo.title, id: todo.id, completed: true} : todo
+                  ))}>
+                    complete
+                  </button>
+                </li>
+        )}
+      </ul>
+      <button onClick={() => {setFilter("all")}}>All</button>
+      <button onClick={() => {setFilter("active")}}>Active</button>
+      <button onClick={() => {setFilter("completed")}}>Completed</button>
     </div>
   );
 }; 

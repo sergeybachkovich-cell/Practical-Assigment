@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { FormEvent, useState } from 'react';
 import { Todo } from '../../types';
 
 /**
@@ -57,11 +57,47 @@ export const CompleteToDoList: React.FC = () => {
   //   ));
   // };
 
+  const [todos, setTodos] = useState<Todo[]>([]);
+
+  const completeButtonHandler = (id: number) => {
+    setTodos(
+      todos.map((it) =>
+        it.id === id ? {...it, completed: true} : it
+      )
+    );
+  }
+  const addTodoFormHandler = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const text = String(formData.get('todoInput') || '');
+    if (!text.trim())
+       return; 
+    
+    // adding todo for a state
+    const newId = (todos.length > 0) ? todos[todos.length - 1].id + 1 : 1;
+    const newTodo: Todo = {id: newId, title: text.trim(), completed: false};
+    setTodos([...todos, newTodo]);
+    event.currentTarget.reset();
+  }
+
   return (
     <div>
       {/* TODO: Replace this with your implementation */}
       <h4>Complete ToDo List Component</h4>
-      <p>Implement immutable state updates here</p>
+      <form onSubmit={addTodoFormHandler}>
+      <input type="text" name='todoInput' placeholder='Add todo' />
+      <button type='submit'>Add</button>
+      </form>
+      
+      <ul>
+        {todos.map((it) => <li key={it.id}>
+          <span style={{textDecoration: it.completed ? 'line-through' : 'none'}}>
+            {it.title}
+          </span>
+          <button onClick={() => completeButtonHandler(it.id)}>Complete</button>
+        </li>)}
+      </ul>
+
     </div>
   );
 }; 
