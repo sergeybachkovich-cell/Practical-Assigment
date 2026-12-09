@@ -72,7 +72,6 @@ export const ActiveCount: React.FC<ActiveCountProps> = ({ todos }) => {
   
   return (
     <div>
-      {/* TODO: Replace this with your implementation */}
       <h4>Active Count Component</h4>
       <p>{outputCountTextFormat(countOfActiveTodos)}</p>
     </div>
