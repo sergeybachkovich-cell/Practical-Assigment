@@ -70,11 +70,13 @@ export const StyledToDoItem: React.FC<TodoItemProps> = ({ todo }) => {
   // styles.todoItem { /* base styles */ }
   // styles.completed { /* completed styles */ }
 
+  const nameStyleByCompleted = (completed: boolean) => (completed) ? `${styles.todoItem} ${styles.completed}` : `${styles.todoItem}`;
+ 
   return (
-    <div>
-      {/* TODO: Replace this with your implementation */}
-      <h4>Styled ToDo Item Component</h4>
-      <p>Implement conditional styling here</p>
+    <div className={nameStyleByCompleted(todo.completed)}>
+      <input type="checkbox" checked={todo.completed} readOnly />
+      <span>{todo.title}</span>
+      <span>{todo.completed ? '(completed)' : '(active)'}</span>
     </div>
   );
 }; 

@@ -60,11 +60,20 @@ export const ActiveCount: React.FC<ActiveCountProps> = ({ todos }) => {
   // Example display:
   // "0 active todos" or "1 active todo" or "5 active todos"
 
+  const safeTodos = todos ?? [];
+  const incompletedTodos = () => safeTodos.filter(it => it.completed === false);
+  let countOfActiveTodos = incompletedTodos().length;
+
+  const outputCountTextFormat = (count: number): string => {
+    if (count === 1)
+      return "1 active todo";
+    return `${count} active todos`;
+  };
+  
   return (
     <div>
-      {/* TODO: Replace this with your implementation */}
       <h4>Active Count Component</h4>
-      <p>Calculate and display active todos count here</p>
+      <p>{outputCountTextFormat(countOfActiveTodos)}</p>
     </div>
   );
 }; 
