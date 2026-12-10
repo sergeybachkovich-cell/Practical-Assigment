@@ -89,11 +89,40 @@ export const FetchToDos: React.FC = () => {
   //     });
   // }, []);
 
+  const [todos, setTodos] = useState<Todo[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch('https://jsonplaceholder.typicode.com/todos')
+    .then(response => response.json())
+    .then(data => {
+      setTodos(data.slice(0, 5)); // Limit to 5 todos
+      setLoading(false);
+    })
+    .catch(err => {
+      setError(err.message);
+      setLoading(false);
+    });
+    return () => {
+      
+    };
+  }, []);
+
   return (
     <div>
       {/* TODO: Replace this with your implementation */}
       <h4>Fetch ToDos Component</h4>
-      <p>Implement data fetching with useEffect here</p>
+      {loading && <p>loading</p>}
+      {error && <p>{error}</p>}
+      <ul style={{textAlign: 'left'}}>
+        {todos.map(it => <li key = {it.id} style={{listStyle: 'none'}}>
+          <label>
+            <input type='checkbox' readOnly checked={it.completed} />
+            {it.title}
+          </label>
+        </li>)}
+      </ul>
     </div>
   );
 }; 
