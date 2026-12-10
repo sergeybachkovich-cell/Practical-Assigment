@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { ChangeEvent, useState } from 'react';
 import { Todo } from '../../types';
 
 /**
@@ -100,11 +100,59 @@ export const AddToDoForm: React.FC = () => {
   //   setTitle('');
   // };
 
+  const [title, setTitle] = useState('');
+  const [todos, setTodos] = useState<Todo[]>([]);
+  const [error, setError] = useState('');
+  
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!title.trim()) {
+      setError('Please enter a todo title');
+      return;
+    }
+
+    const newTodo: Todo = {
+      id: Date.now(),
+      title: title.trim(),
+      completed: false,
+    };
+
+    setTodos([...todos, newTodo]);
+    setTitle('');
+    setError('');
+  };
+
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+    setTitle(e.target.value);
+    if (error) setError('');
+  };
+
   return (
     <div>
-      {/* TODO: Replace this with your implementation */}
       <h4>Add ToDo Form Component</h4>
-      <p>Implement controlled form handling here</p>
+      <form onSubmit={handleSubmit}>
+        <label>Title of a todo</label>
+        <input 
+          id="addTodoInput"
+          type="text"
+          name="addTodoInput"
+          placeholder="add todo..."
+          value={title}
+          onChange={handleChange}
+        />
+        <button type='submit'>submit</button>
+      </form>
+
+      {error && <p style={{color: 'red' }}>{error}</p>}
+
+      <ul>
+        {todos.map((todo) => 
+          <li key={todo.id} style={{listStyle:'none', textAlign:'left'}}>
+            <input type="checkbox" checked={todo.completed} />
+            <label>{todo.title}</label>
+          </li>)}
+      </ul>
     </div>
   );
 }; 
