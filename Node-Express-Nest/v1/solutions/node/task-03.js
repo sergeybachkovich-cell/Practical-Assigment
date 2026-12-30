@@ -19,9 +19,28 @@ function analyzeEventLoop() {
   // 4. Return analysis object with explanations
 
   const analysis = {
-    phases: [],
-    executionOrder: [],
-    explanations: [],
+    phases: [
+      "timers", 
+      "pending callbacks", 
+      "poll", 
+      "check", 
+      "close callbacks"
+    ],
+    executionOrder: [
+      "timers", 
+      "pending callbacks", 
+      "poll", 
+      "check", 
+      "close callbacks"
+    ],
+    explanations: [
+      `microtasks are small, high-priority asunchronous callbacks that execute immediately after
+      the current operation completes and before the Node.js EventLoop moves on to its next phase`, 
+      `macrotasks are asynchronous operations scheduled to run across the main phases of the event loop 
+      such as timers, I/O callbacks, and setImmediate()`, 
+      `event loop is the mechanism that allows Node.js to perform non-blocking, asynchronous I/O operations 
+      despite JS being single-threaded`
+    ],
   };
 
   console.log("Event loop analysis not implemented yet");
@@ -43,9 +62,18 @@ function predictExecutionOrder(snippet) {
   const predictions = {
     snippet1: [
       // Basic event loop snippet predictions
+      "1. Synchronous console.log statements execute first on the call stack",
+      "2. process.nextTick callbacks drain completely before any other microtasks",
+      "3. Promise.then microtasks execute next before entering event loop phases",
+      "4. setTimeout callbacks run in the timers macrotask phase",
+      "5. setImmediate callbacks run in the check macrotask phase",
     ],
     snippet2: [
       // File system operations snippet predictions
+      "1. Synchronous file setup and logs execute immediately",
+      "2. Microtasks (nextTick and Promises) clear before polling for I/O",
+      "3. fs.readFile callback executes in the poll phase once I/O completes",
+      "4. Inside an I/O callback, setImmediate (check phase) always executes before setTimeout (timers phase)",
     ],
   };
 
@@ -64,15 +92,29 @@ async function fixRaceCondition() {
   // 3. Missing await keywords
   // 4. Array index might be wrong due to closure
 
-  const files = ["file1.txt", "file2.txt", "file3.txt"];
+  const fs = require("fs").promises;
 
-  try {
-    // Implementation goes here
-    console.log("Race condition fix not implemented yet");
-    return [];
-  } catch (error) {
-    throw new Error(`Failed to process files: ${error.message}`);
-  }
+  const results = [];
+    const files = ["file1.txt", "file2.txt", "file3.txt"];
+
+    for (const file of files) {
+      try {
+        const content = await fs.readFile(file, "utf-8");
+        results.push(content.toUpperCase());
+      } catch (err) {
+        console.error(`Error reading ${file}:`, err.message);
+
+        // Create the file for testing, then read it back
+        await fs.writeFile(file, `Content of ${file}`, "utf-8");
+        console.log(`Created ${file}`);
+
+        const newContent = await fs.readFile(file, "utf-8");
+        results.push(newContent.toUpperCase());
+      }
+    }
+
+    console.log("All files processed:", results);
+    return results;
 }
 
 /**
@@ -89,14 +131,38 @@ async function fixCallbackHell(userId) {
   // 4. No file existence checking
   // 5. Blocking operations
 
+  const readJsonFile = async (filepath) => {
+      await fsPromises.access(filepath);
+      const jsonContent = await fsPromises.readFile(filepath, "utf-8");
+      return JSON.parse(jsonContent);
+    };
+
   try {
     // Step 1: Read user file
     // Step 2: Read user preferences
     // Step 3: Read user activity
     // Step 4: Combine data and write result
+    
+    const [user, preferences, activity] = await Promise.all([
+      readJsonFile(`user-${userId}.json`),
+      readJsonFile(`preferences-${userId}.json`),
+      readJsonFile(`activity-${userId}.json`),
+    ]);
 
-    console.log("Callback hell fix not implemented yet");
-    return null;
+    const combinedData = {
+      user,
+      preferences,
+      activity,
+      processedAt: new Date(),
+    };
+
+    await fsPromises.writeFile(
+      `processed-${user.Id}.json`, 
+      JSON.stringify(combinedData, null, 2),
+      "utf-8"
+    );
+
+  return combinedData;  
   } catch (error) {
     throw new Error(`Failed to process user data: ${error.message}`);
   }
