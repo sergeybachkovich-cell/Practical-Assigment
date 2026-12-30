@@ -181,8 +181,35 @@ async function fixMixedAsync() {
   // 4. No proper async/await usage
 
   try {
-    // Implementation goes here
-    console.log("Mixed async fix not implemented yet");
+    console.log("Starting data processing...");
+
+    // Step 1: Read input.txt (create if first if it doesn't exist)
+    let data;
+    try {
+      data = await fsPromises.readFile("input.txt", "utf8");
+    } catch (readErr) {
+      console.error("Read error:", readErr.message);
+      await fsPromises.writeFile("input.txt", "Hello World", "utf8");
+      console.log("Created input file");
+      data = await fsPromises.readFile("input.txt", "utf8");
+    }
+
+    console.log("File read successfully");
+
+    // Step 2: Process data
+    const processedData = data.toUpperCase();
+
+    // Step 3: Write with fsPromises instead of callback
+    await fsPromises.writeFile("output.txt", processedData, "utf8");
+    console.log("File written successfully");
+
+    // Step 4: Verify output.txt
+    const verifyData = await fsPromises.readFile("output.txt", "utf8");
+    console.log("Verification successful");
+    console.log("Data length:", verifyData.length);
+    console.log("Data processing completed with result:", verifyData);
+
+    return verifyData;
   } catch (error) {
     throw new Error(`Failed to process data: ${error.message}`);
   }
@@ -201,7 +228,34 @@ async function demonstrateEventLoop() {
   // 5. Show close callbacks phase
   // 6. Demonstrate microtask priority (nextTick, Promises)
 
-  console.log("Event loop demonstration not implemented yet");
+  return new Promise((resolve) => {
+    logWithPhase("Synchronous execution start", "sync");
+
+    process.nextTick(() => {
+      logWithPhase("nextTick microtask executed", "nextTick");
+    });
+
+    Promise.resolve().then(() => {
+      logWithPhase("promise microtask executed", "promise");
+    });
+
+    setTimeout(() => {
+      logWithPhase("timer callback executed", "timers");
+    }, 0);
+
+    setImmediate(() => {
+      logWithPhase("immediate callback executed", "check");
+    });
+
+    fs.readFile(__filename, () => {
+      logWithPhase("I/O callback executed", "poll");
+
+      setImmediate(() => {
+        logWithPhase("immediate inside poll phase", "check");
+        resolve();
+      });
+    });
+  });
 }
 
 /**
@@ -237,7 +291,14 @@ async function createTestFiles() {
 
   try {
     // Implementation goes here
-    console.log("Test files creation not implemented yet");
+    const writePromises = Object.entries(testData).map(([filename, data]) => {
+      const content =
+        typeof data === "string" ? data : JSON.stringify(data, null, 2);
+      return fsPromises.writeFile(filename, content, "utf8");
+    });
+
+    await Promise.all(writePromises);
+    console.log("Test files created successfully");
   } catch (error) {
     console.error("Failed to create test files:", error.message);
   }
@@ -255,8 +316,22 @@ function logWithPhase(message, phase = "unknown") {
   // 3. Add color coding for different phases
   // 4. Format output for better readability
 
-  console.log(`[${phase}] ${message}`);
+  const colors = {
+    timers: "\x1b[33m",
+    poll: "\x1b[36m",
+    check: "\x1b[32m",
+    nextTick: "\x1b[35m",
+    promise: "\x1b[34m",
+    sync: "\x1b[37m",
+    reset: "\x1b[0m",
+  };
+
+  const color = colors[phase] || colors.reset;
+  const timestamp = new Date().toISOString();
+
+  console.log(`${color}[${timestamp}] [${phase}] >>> ${message}${colors.reset}`);
 }
+
 
 // Export functions and data
 module.exports = {
@@ -271,7 +346,7 @@ module.exports = {
 };
 
 // Example usage (for testing):
-const isReadyToTest = false;
+const isReadyToTest = true;
 
 if (isReadyToTest) {
   async function runExamples() {

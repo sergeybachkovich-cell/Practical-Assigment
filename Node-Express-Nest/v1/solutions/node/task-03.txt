@@ -1,0 +1,43 @@
+Task 03: Event Loop Analysis & Async Debugging
+
+1. Implementation Overview
+In solutions/node/task-03.js, I analyzed the Node.js Event Loop phases and refactored broken asynchronous patterns into clean, non-blocking async/await code using fs.promises:
+• analyzeEventLoop() & predictExecutionOrder(): Documented the 6 Node.js Event Loop phases (timers, pending callbacks, idle, prepare, poll, check, close callbacks) and microtask vs. macrotask execution priorities.
+• demonstrateEventLoop() & logWithPhase(): Implemented a live phase-by-phase execution logger with ISO timestamps and terminal color coding.
+• fixRaceCondition(): Eliminated file-reading race conditions and closure bugs by processing files sequentially with async/await and adding automatic file creation fallback on missing files.
+• fixCallbackHell(): Replaced deeply nested fs.readFile callbacks with Promise.all() and fs.promises, adding file existence checks (fsPromises.access) and centralized try/catch error handling around JSON.parse().
+• fixMixedAsync(): Standardized mixed callback and promise chains into a single linear async/await flow using fsPromises.readFile and fsPromises.writeFile.
+• createTestFiles(): Created an async helper using Promise.all() to generate sample JSON and text files for local testing.
+2. How to Run the Solution
+Make sure Node.js is installed, navigate to solutions/node/, and run the strict test suite:
+bash
+node task-03-test.js
+Use code with caution.
+(To run the standalone demonstration inside task-03.js directly, set const isReadyToTest = true; at the bottom of task-03.js and run node task-03.js.)
+3. Execution Order Analysis
+=== Execution Order Analysis ===
+Snippet 1 Output:
+1. "Start" - Synchronous console.log
+2. "End" - Synchronous console.log
+3. "Next Tick 1" - process.nextTick (microtask)
+4. "Next Tick 2" - process.nextTick (microtask)
+5. "Promise 1" - Promise.then (microtask)
+6. "Promise 2" - Promise.then (microtask)
+7. "Timer 1" - setTimeout (macrotask)
+8. "Timer 2" - setTimeout (macrotask)
+9. "Immediate 1" - setImmediate (check phase)
+10. "Immediate 2" - setImmediate (check phase)
+Snippet 2 Output (File System I/O):
+1. Synchronous setup logs execute first on the call stack
+2. Microtasks (process.nextTick, then Promise.then) drain before entering Event Loop phases
+3. fs.readFile callback executes in the Poll phase once I/O completes
+4. Inside the I/O callback, setImmediate (Check phase) executes before setTimeout(..., 0) (Timers phase)
+Explanation:
+• Synchronous code runs first on the main V8 call stack from top to bottom.
+• Microtasks (process.nextTick followed by Promise.then / queueMicrotask) have higher priority than macrotasks and drain completely before the Event Loop advances to the next phase.
+• Macrotasks execute across the Event Loop phases (timers -> pending callbacks -> poll -> check -> close callbacks), with microtask queues re-checked after every callback.
+• Inside an I/O callback (Poll phase), the next phase is always check, so setImmediate runs before setTimeout(..., 0).
+4. Included Files
+• solutions/node/task-03.js — Main implementation file
+• solutions/node/task-03-test.js — Strict validation test suite
+• solutions/task-03.txt — Task documentation and execution analysis
